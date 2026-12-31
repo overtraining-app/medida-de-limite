@@ -30,5 +30,5 @@ jobs:
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           echo teste > a
           printf 'FROM scratch\nCOPY a /a\nLABEL org.opencontainers.image.source=https://github.com/%s\n' "$GITHUB_REPOSITORY" > Dockerfile
-          docker build -t ghcr.io/overtraining-app/medida-de-limite:teste .
-          docker push ghcr.io/overtraining-app/medida-de-limite:teste
+          docker build -t ghcr.io/overtraining-app/medida-de-limite/pacote-novo:teste .
+          docker push ghcr.io/overtraining-app/medida-de-limite/pacote-novo:teste
