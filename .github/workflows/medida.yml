@@ -1,0 +1,44 @@
+name: medida
+on: workflow_dispatch
+permissions: {}
+jobs:
+  esperar:
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        m: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: sleep 180
+  maven:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      packages: read
+    steps:
+      - name: Ler o pom do plataforma com o GITHUB_TOKEN (e, para comparar, sem token)
+        env:
+          TOKEN: ${{ github.token }}
+          POM: https://maven.pkg.github.com/GustavoToebe/plataforma/br/com/plataforma/plataforma-parent/1.10.0/plataforma-parent-1.10.0.pom
+        run: |
+          echo "sem token: HTTP $(curl -s -o /dev/null -w '%{http_code}' -L "$POM")"
+          codigo=$(curl -s -o pom.xml -w '%{http_code}' -L -u "x:$TOKEN" "$POM")
+          echo "com GITHUB_TOKEN: HTTP $codigo, $(wc -c < pom.xml) bytes"
+          [ "$codigo" = 200 ]
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - name: Publicar uma imagem na organização
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo teste > a
+          printf 'FROM scratch\nCOPY a /a\nLABEL org.opencontainers.image.source=https://github.com/%s\n' "$GITHUB_REPOSITORY" > Dockerfile
+          docker build -t ghcr.io/overtraining-app/medida-de-limite:teste .
+          docker push ghcr.io/overtraining-app/medida-de-limite:teste
